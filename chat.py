@@ -20,18 +20,19 @@ while True:
     # 1. Simpan pertanyaan ke riwayat
     messages.append({"role": "user", "content": question})
 
-    # 2. Kirim SELURUH riwayat, bukan hanya pertanyaan terakhir
-    response = client.messages.create(
+    # 2. Kirim SELURUH riwayat, tampilkan teks begitu tiba
+    print("\nClaude: ", end="", flush=True)
+    with client.messages.stream(
         model=MODEL,
         max_tokens=16000,
         messages=messages,
-    )
+    ) as stream:
+        for text in stream.text_stream:
+            print(text, end="", flush=True)
 
-    # 3. Tampilkan hanya blok teks
-    print("\nClaude: ", end="")
-    for block in response.content:
-        if block.type == "text":
-            print(block.text)
+    # 3. Ambil pesan lengkap setelah stream selesai
+      response = stream.get_final_message()
+    print()
 
     # 4. Simpan jawaban utuh ke riwayat
     messages.append({"role": "assistant", "content": response.content})
